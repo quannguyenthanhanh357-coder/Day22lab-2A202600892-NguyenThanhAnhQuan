@@ -1,6 +1,6 @@
 # Reflection — Lab 22 (DPO/ORPO Alignment)
 
-**Tên:** _Manh Quy_
+**Tên:** _Nguyễn Thanh Anh Quân_
 **Cohort:** _A20-K1_
 **Tier đã chạy:** _T4_
 **Date:** _2026-06-26_
@@ -39,7 +39,7 @@
 
 ## 3. Reward curves analysis (>= 100 words)
 
-The DPO reward curves plot (saved as `03-dpo-reward-curves.png` in the screenshots folder) shows that the chosen and rejected rewards remained relatively flat and close to each other, resulting in a small negative reward gap of -0.057 at the end of training. This behavior is typical of likelihood displacement when running on extremely small models under sparse training regimes. Due to the tiny capacity of the Qwen2.5-0.5B base model and the short training duration of only 1 epoch on 1000 pairs, the trainer is unable to effectively separate the policy's log likelihood ratio of chosen vs. rejected samples. Furthermore, using native SDPA attention without xformers keeps training stable but does not change the optimization landscape. In a larger model, we would expect to see the chosen reward rise and the rejected reward drop, creating a clear positive gap. Here, the values fluctuated close to 0, which we document as a direct limit of compute constraints.
+The DPO reward curves plot (saved as `03-dpo-reward-curves.png` in the screenshots folder) shows that the chosen and rejected rewards remained relatively flat and close to each other, resulting in a small negative reward gap of -0.057 at the end of training. This behavior is typical of likelihood displacement when running on extremely small models under sparse training regimes. Due to the tiny capacity of the Qwen2.5-0.5B base model and the short training duration of only 1 epoch on 1000 pairs, the trainer is unable to effectively separate the policy's log likelihood ratio of chosen vs. rejected samples. Furthermore, using native SDPA attention without xformers keeps training stable but does not change the optimization landscape. In a larger model, I would expect to see the chosen reward rise and the rejected reward drop, creating a clear positive gap. Here, the values fluctuated close to 0, which I document as a direct limit of compute constraints.
 
 ---
 
@@ -64,7 +64,7 @@ The DPO reward curves plot (saved as `03-dpo-reward-curves.png` in the screensho
 
 ## 5. β trade-off
 
-We did not run the beta sweep bonus. We hypothesize that as beta increases (e.g. from 0.05 to 0.5), the reward gap will decrease, because beta acts as a regularization parameter that scales the KL divergence penalty. A smaller beta (e.g., 0.05) allows the policy model to deviate more aggressively from the reference model, leading to a larger reward gap but potentially causing training instability or language degradation. Therefore, the default beta of 0.1 is likely the sweet spot balancing reward gap separation and language stability.
+I did not run the beta sweep bonus. I hypothesize that as beta increases (e.g. from 0.05 to 0.5), the reward gap will decrease, because beta acts as a regularization parameter that scales the KL divergence penalty. A smaller beta (e.g., 0.05) allows the policy model to deviate more aggressively from the reference model, leading to a larger reward gap but potentially causing training instability or language degradation. Therefore, the default beta of 0.1 is likely the sweet spot balancing reward gap separation and language stability.
 
 ---
 
@@ -72,15 +72,15 @@ We did not run the beta sweep bonus. We hypothesize that as beta increases (e.g.
 
 The single most critical decision during this lab was uninstalling the `xformers` library from the Google Colab environment to bypass the `NotImplementedError` during the backward pass of DPO training. On a Tesla T4 GPU (which uses the older Turing architecture with compute capability 7.5), xformers failed to find a matching memory-efficient backward operator for the custom `BMGHK` layout attention tensors that Unsloth uses during preference optimization. 
 
-Originally, we attempted to bypass it by programmatically setting `FastLanguageModel.disable_xFormers = True`, but Unsloth’s custom patched attention modules continued to try to dispatch to `xformers` operations. Uninstalling the `xformers` package entirely from the remote python environment forced the framework to automatically fall back to PyTorch's native Scaled Dot Product Attention (SDPA) backend. This change immediately resolved the error and allowed the DPO training process to complete. If we redid the lab, we would verify xformers compatibility prior to model loading to avoid trial-and-error overhead.
+Originally, I attempted to bypass it by programmatically setting `FastLanguageModel.disable_xFormers = True`, but Unsloth’s custom patched attention modules continued to try to dispatch to `xformers` operations. Uninstalling the `xformers` package entirely from the remote python environment forced the framework to automatically fall back to PyTorch's native Scaled Dot Product Attention (SDPA) backend. This change immediately resolved the error and allowed the DPO training process to complete. If I redid the lab, I would verify xformers compatibility prior to model loading to avoid trial-and-error overhead.
 
 ---
 
 ## 7. Benchmark interpretation (>= 150 words)
 
-We did not execute the qualitative benchmarks (Notebook 06) to maintain simplicity and optimize compute usage on the T4 GPU. However, if they were run, we would expect to observe a noticeable "alignment tax" on reasoning-heavy benchmarks like GSM8K and factual retrieval benchmarks like MMLU. While preference training via DPO typically boosts instruction compliance and safety (visible in IFEval score improvements), it often degrades the base model's mathematical and factual capabilities due to likelihood displacement and parameter drift.
+I did not execute the qualitative benchmarks (Notebook 06) to maintain simplicity and optimize compute usage on the T4 GPU. However, if they were run, I would expect to observe a noticeable "alignment tax" on reasoning-heavy benchmarks like GSM8K and factual retrieval benchmarks like MMLU. While preference training via DPO typically boosts instruction compliance and safety (visible in IFEval score improvements), it often degrades the base model's mathematical and factual capabilities due to likelihood displacement and parameter drift.
 
-This alignment tax is particularly severe for extremely small models like Qwen2.5-0.5B, which have very thin knowledge representations to begin with. Fine-tuning them on preference pairs often causes catastrophic forgetting of basic patterns. We would expect AlpacaEval-lite results to remain highly tied or reflect the judge outputs where both SFT and DPO models fail to follow detailed prompts due to their 0.5B capacity constraint, highlighting that DPO works best when built on top of a well-saturated, larger base model.
+This alignment tax is particularly severe for extremely small models like Qwen2.5-0.5B, which have very thin knowledge representations to begin with. Fine-tuning them on preference pairs often causes catastrophic forgetting of basic patterns. I would expect AlpacaEval-lite results to remain highly tied or reflect the judge outputs where both SFT and DPO models fail to follow detailed prompts due to their 0.5B capacity constraint, highlighting that DPO works best when built on top of a well-saturated, larger base model.
 
 ---
 
